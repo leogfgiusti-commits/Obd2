@@ -29,7 +29,7 @@ CONDUCIR
 ARMA TU PANEL
 • Elige qué aparece en la pantalla entre más de 50 métricas
 • Arrastra los bloques y cambia su tamaño con el dedo
-• Muestra cada valor como número, barra, arco, aguja o gráfico
+• Muestra cada valor como número, barra vertical u horizontal, arco, aguja, anillo, termómetro o gráfico
 • Un panel en vertical y otro en horizontal, si quieres
 
 MOTOR
@@ -58,7 +58,7 @@ MÁS
 • Sin anuncios, sin registro y sin internet: ningún dato sale del teléfono
 
 REQUISITOS
-Adaptador OBD2 ELM327 con Bluetooth Low Energy (BLE), como los de KONNWEI. Los adaptadores solo con Bluetooth clásico o Wi-Fi no son compatibles. Auto con OBD2.
+Adaptador OBD2 ELM327 con Bluetooth, clásico o Low Energy (BLE). Los de Bluetooth clásico deben vincularse antes en Android. Los adaptadores solo con Wi-Fi no son compatibles. Auto con OBD2.
 
 Los datos disponibles varían según el auto. No uses el teléfono mientras conduces.
 ```
@@ -66,8 +66,8 @@ Los datos disponibles varían según el auto. No uses el teléfono mientras cond
 ## Notas da versão (500)
 
 ```
-• Arma tu propio panel: toca el lápiz, elige las métricas y arrastra los bloques
-• Más de 20 métricas nuevas, como aceite, potencia, par y turbo (si el auto las informa)
-• Seis formatos, incluidos aguja y gráfico
-• La pantalla de Android Auto sigue las métricas que elegiste
+• 8 formatos nuevos para tu panel: progreso y segmentos (verticales u horizontales), anillo, zona ideal, depósito y termómetro
+• Ahora con adaptadores de Bluetooth clásico: vincúlalo en Android y elígelo en la lista
+• Más adaptadores BLE compatibles
+• Conexión más tolerante con adaptadores lentos
 ```

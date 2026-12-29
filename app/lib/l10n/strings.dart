@@ -127,10 +127,13 @@ class Strings {
     required this.permLocation,
     required this.noBle,
     required this.turnOnBt,
+    required this.pairHint,
+    required this.pairButton,
+    required this.sppConnFailed,
     required this.bleConnFailed,
     required this.bleDiscoveryFailed,
     required this.bleNoService,
-    required this.bleNoChars,
+    required this.bleNoAnswer,
     required this.bleSubscribeFailed,
     required this.bleDisconnected,
     required this.bleWriteFailed,
@@ -179,6 +182,14 @@ class Strings {
     required this.formatNeedle,
     required this.formatGraph,
     required this.formatSpeedo,
+    required this.formatProgress,
+    required this.formatSegments,
+    required this.formatTank,
+    required this.formatZone,
+    required this.formatThermometer,
+    required this.formatRing,
+    required this.turnVertical,
+    required this.turnHorizontal,
     required this.blockWidth,
     required this.blockHeight,
     required this.moveLeft,
@@ -344,10 +355,13 @@ class Strings {
   final String turnOnBt;
 
   // erros do adaptador
+  final String pairHint;
+  final String pairButton;
+  final String sppConnFailed;
   final String bleConnFailed;
   final String bleDiscoveryFailed;
   final String bleNoService;
-  final String bleNoChars;
+  final String bleNoAnswer;
   final String bleSubscribeFailed;
   final String bleDisconnected;
   final String bleWriteFailed;
@@ -400,6 +414,14 @@ class Strings {
   final String formatNeedle;
   final String formatGraph;
   final String formatSpeedo;
+  final String formatProgress;
+  final String formatSegments;
+  final String formatTank;
+  final String formatZone;
+  final String formatThermometer;
+  final String formatRing;
+  final String turnVertical;
+  final String turnHorizontal;
   final String blockWidth;
   final String blockHeight;
   final String moveLeft;
@@ -533,13 +555,16 @@ class Strings {
     permLocation: 'no Android 11 ou anterior a varredura Bluetooth exige a permissão de localização',
     noBle: 'este aparelho não tem Bluetooth LE',
     turnOnBt: 'ligue o Bluetooth',
+    pairHint: 'O adaptador não aparece? Se ele usa Bluetooth comum, pareie nas configurações do Android (o PIN costuma ser 1234 ou 0000) e procure de novo.',
+    pairButton: 'Parear no Android',
+    sppConnFailed: 'não conectou; confira se o adaptador está ligado e livre de outros aparelhos',
     bleConnFailed: 'conexão BLE falhou',
     bleDiscoveryFailed: 'descoberta de serviços falhou',
-    bleNoService: 'serviço FFF0 ausente',
-    bleNoChars: 'características FFF1/FFF2 ausentes',
-    bleSubscribeFailed: 'subscribe FFF1 falhou',
-    bleDisconnected: 'BLE desconectado',
-    bleWriteFailed: 'escrita BLE falhou',
+    bleNoService: 'nenhum canal Bluetooth compatível neste adaptador',
+    bleNoAnswer: 'o adaptador não respondeu em nenhum canal Bluetooth',
+    bleSubscribeFailed: 'não foi possível abrir o canal Bluetooth',
+    bleDisconnected: 'Bluetooth desconectado',
+    bleWriteFailed: 'envio por Bluetooth falhou',
     connFailed: 'conexão falhou',
     initFailed: 'falha na inicialização',
     connLost: 'conexão caiu',
@@ -585,6 +610,14 @@ class Strings {
     formatNeedle: 'Ponteiro',
     formatGraph: 'Gráfico',
     formatSpeedo: 'Velocímetro',
+    formatProgress: 'Progresso',
+    formatSegments: 'Segmentos',
+    formatTank: 'Reservatório',
+    formatZone: 'Faixa ideal',
+    formatThermometer: 'Termômetro',
+    formatRing: 'Anel',
+    turnVertical: 'Virar para vertical',
+    turnHorizontal: 'Virar para horizontal',
     blockWidth: 'Largura',
     blockHeight: 'Altura',
     moveLeft: 'Mover para a esquerda',
@@ -719,13 +752,16 @@ class Strings {
     permLocation: 'on Android 11 or earlier, Bluetooth scanning requires the location permission',
     noBle: 'this device has no Bluetooth LE',
     turnOnBt: 'turn on Bluetooth',
+    pairHint: 'Adapter not listed? If it uses classic Bluetooth, pair it in Android settings (the PIN is usually 1234 or 0000) and search again.',
+    pairButton: 'Pair in Android',
+    sppConnFailed: 'could not connect; check that the adapter is on and no other device is using it',
     bleConnFailed: 'BLE connection failed',
     bleDiscoveryFailed: 'service discovery failed',
-    bleNoService: 'FFF0 service missing',
-    bleNoChars: 'FFF1/FFF2 characteristics missing',
-    bleSubscribeFailed: 'FFF1 subscribe failed',
-    bleDisconnected: 'BLE disconnected',
-    bleWriteFailed: 'BLE write failed',
+    bleNoService: 'no compatible Bluetooth channel on this adapter',
+    bleNoAnswer: 'the adapter did not answer on any Bluetooth channel',
+    bleSubscribeFailed: 'could not open the Bluetooth channel',
+    bleDisconnected: 'Bluetooth disconnected',
+    bleWriteFailed: 'Bluetooth write failed',
     connFailed: 'connection failed',
     initFailed: 'initialization failed',
     connLost: 'connection lost',
@@ -771,6 +807,14 @@ class Strings {
     formatNeedle: 'Needle',
     formatGraph: 'Graph',
     formatSpeedo: 'Speedometer',
+    formatProgress: 'Progress',
+    formatSegments: 'Segments',
+    formatTank: 'Tank',
+    formatZone: 'Ideal range',
+    formatThermometer: 'Thermometer',
+    formatRing: 'Ring',
+    turnVertical: 'Make vertical',
+    turnHorizontal: 'Make horizontal',
     blockWidth: 'Width',
     blockHeight: 'Height',
     moveLeft: 'Move left',
@@ -905,13 +949,16 @@ class Strings {
     permLocation: 'en Android 11 o anterior, la búsqueda Bluetooth exige el permiso de ubicación',
     noBle: 'este equipo no tiene Bluetooth LE',
     turnOnBt: 'enciende el Bluetooth',
+    pairHint: '¿No aparece el adaptador? Si usa Bluetooth clásico, vincúlalo en los ajustes de Android (el PIN suele ser 1234 o 0000) y busca de nuevo.',
+    pairButton: 'Vincular en Android',
+    sppConnFailed: 'no se conectó; revisa que el adaptador esté encendido y que ningún otro equipo lo use',
     bleConnFailed: 'falló la conexión BLE',
     bleDiscoveryFailed: 'falló la búsqueda de servicios',
-    bleNoService: 'falta el servicio FFF0',
-    bleNoChars: 'faltan las características FFF1/FFF2',
-    bleSubscribeFailed: 'falló la suscripción a FFF1',
-    bleDisconnected: 'BLE desconectado',
-    bleWriteFailed: 'falló la escritura BLE',
+    bleNoService: 'este adaptador no tiene un canal Bluetooth compatible',
+    bleNoAnswer: 'el adaptador no respondió en ningún canal Bluetooth',
+    bleSubscribeFailed: 'no se pudo abrir el canal Bluetooth',
+    bleDisconnected: 'Bluetooth desconectado',
+    bleWriteFailed: 'falló el envío por Bluetooth',
     connFailed: 'falló la conexión',
     initFailed: 'falló la inicialización',
     connLost: 'se perdió la conexión',
@@ -957,6 +1004,14 @@ class Strings {
     formatNeedle: 'Aguja',
     formatGraph: 'Gráfico',
     formatSpeedo: 'Velocímetro',
+    formatProgress: 'Progreso',
+    formatSegments: 'Segmentos',
+    formatTank: 'Depósito',
+    formatZone: 'Zona ideal',
+    formatThermometer: 'Termómetro',
+    formatRing: 'Anillo',
+    turnVertical: 'Poner en vertical',
+    turnHorizontal: 'Poner en horizontal',
     blockWidth: 'Ancho',
     blockHeight: 'Alto',
     moveLeft: 'Mover a la izquierda',

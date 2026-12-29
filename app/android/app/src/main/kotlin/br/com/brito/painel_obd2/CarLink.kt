@@ -23,6 +23,7 @@ object CarLink {
     private val owners = mutableSetOf<Any>()
     private var engine: FlutterEngine? = null
     private var channel: MethodChannel? = null
+    private var spp: SppLink? = null
     private var car: CarListener? = null
 
     /** Último estado recebido do Dart, para a tela do carro já nascer preenchida. */
@@ -60,6 +61,7 @@ object CarLink {
         }
         engine = e
         channel = ch
+        spp = SppLink(app, e.dartExecutor.binaryMessenger)
         e.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
         return e
     }
@@ -68,6 +70,8 @@ object CarLink {
         if (!owners.remove(owner) || owners.isNotEmpty()) return
         channel?.setMethodCallHandler(null)
         channel = null
+        spp?.dispose()
+        spp = null
         engine?.destroy()
         engine = null
         state = null

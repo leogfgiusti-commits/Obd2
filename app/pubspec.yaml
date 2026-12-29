@@ -1,7 +1,7 @@
 name: painel_tr4
 description: Painel OBD2, computador de bordo no celular, lendo o adaptador ELM327 (KONNWEI) por BLE.
 publish_to: 'none'
-version: 1.4.0+8
+version: 1.5.0+9
 
 environment:
   sdk: ^3.5.0

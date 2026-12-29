@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:painel_tr4/app/device_prefs.dart';
 import 'package:painel_tr4/app/vehicle_controller.dart';
@@ -14,7 +13,7 @@ import 'package:painel_tr4/layout/composition.dart';
 import 'package:painel_tr4/layout/panel_layout.dart';
 import 'package:painel_tr4/main.dart';
 import 'package:painel_tr4/metrics/pages.dart';
-import 'package:painel_tr4/obd/ble_scanner.dart';
+import 'package:painel_tr4/obd/adapters.dart';
 import 'package:painel_tr4/obd/mock_source.dart';
 import 'package:painel_tr4/obd/obd_source.dart';
 import 'package:painel_tr4/ui/pages/dashboard_screen.dart';
@@ -329,8 +328,8 @@ void main() {
     return r! as Map;
   }
 
-  BleScanDevice dev(String id, String name, int rssi) =>
-      BleScanDevice(device: BluetoothDevice.fromId(id), name: name, rssi: rssi, hasFff0: false);
+  FoundAdapter dev(String id, String name, int rssi) =>
+      FoundAdapter(id: id, name: name, rssi: rssi);
 
   testWidgets('seletor do carro: padrão no topo, OBD antes do resto, e avisos', (t) async {
     fakeKotlin(t);

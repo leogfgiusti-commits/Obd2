@@ -81,6 +81,14 @@ Desligue o emulador se foi você quem ligou.
 | `needle` | mostrador com ponteiro e marcas | 2×2 |
 | `graph` | número com o gráfico dos últimos 60 s | 2×1 |
 | `speedo` | o velocímetro com rpm do tema (`SpeedGauge`); só para a métrica `speed` | 3×3 |
+| `progress` · `progressV` | barra grossa, deitada ou em pé | 2×1 · 1×2 |
+| `segments` · `segmentsV` | fileira de luzes, deitada ou em pé | 2×1 · 1×2 |
+| `tank` | reservatório; só para `fuelLevel` e `ethanol` | 1×2 |
+| `zone` | régua com a faixa boa marcada; só para métrica com `hasZone` | 2×1 |
+| `thermometer` | termômetro; só para o grupo de temperaturas | 1×2 |
+| `ring` | anel completo com o número no meio | 2×2 |
+
+Os pares deitado/em pé aparecem como um formato só na folha do bloco, com um botão para virar.
 
 O maior bloco é 4×4, para caber nas duas orientações. Métrica de texto só aceita `number`.
 

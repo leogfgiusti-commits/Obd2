@@ -32,9 +32,9 @@ final List<Metric> metricCatalog = [
     final moving = (i.data.speedKmh ?? 0) > 2;
     return moving ? _perLiter(i.data.kmPerL, kmPerLLevel) : _perHour(i.data.fuelLph);
   }),
-  Metric('kmPerL', MetricGroup.fuel, needs: const [[0x0D], ..._fuelNeeds], (i) => _perLiter(i.data.kmPerL, kmPerLLevel)),
+  Metric('kmPerL', MetricGroup.fuel, hasZone: true, needs: const [[0x0D], ..._fuelNeeds], (i) => _perLiter(i.data.kmPerL, kmPerLLevel)),
   Metric('fuelLph', MetricGroup.fuel, needs: _fuelNeeds, (i) => _perHour(i.data.fuelLph)),
-  Metric('avgKmPerL', MetricGroup.fuel, needs: const [[0x0D], ..._fuelNeeds], (i) => _perLiter(i.trip.avgKmPerL, avgKmPerLLevel)),
+  Metric('avgKmPerL', MetricGroup.fuel, hasZone: true, needs: const [[0x0D], ..._fuelNeeds], (i) => _perLiter(i.trip.avgKmPerL, avgKmPerLLevel)),
   Metric.number('tripFuel', MetricGroup.fuel, (i) => i.trip.fuelL, needs: _fuelNeeds, unit: 'L', lo: 0, hi: 60, decimals: 2),
   Metric.number('fuelLevel', MetricGroup.fuel, (i) => i.data.fuelPct, needs: const [[0x2F]], unit: '%', lo: 0, hi: 100, level: fuelTankLevel),
   Metric('fuelRate', MetricGroup.fuel, needs: const [[0x5E]], (i) => _perHour(i.data.extra[0x5E], hi: 30)),
@@ -73,10 +73,10 @@ final List<Metric> metricCatalog = [
       needs: const [[0x2E]], unit: '%', lo: 0, hi: 100),
 
   // temperaturas
-  Metric.number('coolant', MetricGroup.temperature, (i) => i.data.coolantC,
+  Metric.number('coolant', MetricGroup.temperature, hasZone: true, (i) => i.data.coolantC,
       needs: const [[0x05]], unit: '°C', lo: 40, hi: 130, level: coolantLevel),
   Metric.number('intake', MetricGroup.temperature, (i) => i.data.intakeC, needs: const [[0x0F]], unit: '°C', lo: 0, hi: 80),
-  Metric.number('oilTemp', MetricGroup.temperature, (i) => i.data.extra[0x5C],
+  Metric.number('oilTemp', MetricGroup.temperature, hasZone: true, (i) => i.data.extra[0x5C],
       needs: const [[0x5C]], unit: '°C', lo: 40, hi: 150, level: oilLevel),
   Metric.number('ambientTemp', MetricGroup.temperature, (i) => i.data.extra[0x46],
       needs: const [[0x46]], unit: '°C', lo: -10, hi: 50),
@@ -92,12 +92,12 @@ final List<Metric> metricCatalog = [
       needs: const [[0x0B]], uses: const [0x33], unit: 'bar', lo: -1, hi: 2, decimals: 2),
 
   // mistura
-  Metric('trimShort', MetricGroup.mixture, needs: const [[0x06]], (i) => _trim(i.data.stftPct)),
-  Metric('trimLong', MetricGroup.mixture, needs: const [[0x07]], (i) => _trim(i.data.ltftPct)),
-  Metric('trimShort2', MetricGroup.mixture, needs: const [[0x08]], (i) => _trim(i.data.extra[0x08])),
-  Metric('trimLong2', MetricGroup.mixture, needs: const [[0x09]], (i) => _trim(i.data.extra[0x09])),
+  Metric('trimShort', MetricGroup.mixture, hasZone: true, needs: const [[0x06]], (i) => _trim(i.data.stftPct)),
+  Metric('trimLong', MetricGroup.mixture, hasZone: true, needs: const [[0x07]], (i) => _trim(i.data.ltftPct)),
+  Metric('trimShort2', MetricGroup.mixture, hasZone: true, needs: const [[0x08]], (i) => _trim(i.data.extra[0x08])),
+  Metric('trimLong2', MetricGroup.mixture, hasZone: true, needs: const [[0x09]], (i) => _trim(i.data.extra[0x09])),
   Metric.number('o2s1', MetricGroup.mixture, (i) => i.data.o2s1V, needs: const [[0x14]], unit: 'V', lo: 0, hi: 1.2, decimals: 2),
-  Metric.number('o2s2', MetricGroup.mixture, (i) => i.data.o2s2V,
+  Metric.number('o2s2', MetricGroup.mixture, hasZone: true, (i) => i.data.o2s2V,
       needs: const [[0x15]], unit: 'V', lo: 0, hi: 1.2, decimals: 2, level: o2PostLevel),
   Metric.number('lambda', MetricGroup.mixture, (i) => i.data.extra[0x24] ?? i.data.extra[0x34],
       needs: const [[0x24, 0x34]], unit: 'λ', lo: 0.7, hi: 1.3, decimals: 2),
@@ -109,9 +109,9 @@ final List<Metric> metricCatalog = [
   }),
 
   // veículo
-  Metric.number('battery', MetricGroup.vehicle, (i) => i.data.batteryV,
+  Metric.number('battery', MetricGroup.vehicle, hasZone: true, (i) => i.data.batteryV,
       unit: 'V', lo: 11, hi: 16, decimals: 1, level: batteryLevel),
-  Metric.number('ecuVoltage', MetricGroup.vehicle, (i) => i.data.extra[0x42],
+  Metric.number('ecuVoltage', MetricGroup.vehicle, hasZone: true, (i) => i.data.extra[0x42],
       needs: const [[0x42]], unit: 'V', lo: 11, hi: 16, decimals: 1, level: batteryLevel),
   Metric('engineTime', MetricGroup.vehicle, isText: true, needs: const [[0x1F]], (i) {
     final s = i.data.extra[0x1F];
@@ -139,6 +139,7 @@ Reading _perLiter(double? v, Level Function(double?) level) => Reading(
       lo: 0,
       hi: 20,
       level: level(v),
+      levelAt: level,
     );
 
 Reading _perHour(double? v, {double hi = 10}) =>
@@ -151,6 +152,7 @@ Reading _trim(double? v) => Reading(
       lo: -25,
       hi: 25,
       level: trimLevel(v),
+      levelAt: trimLevel,
       centered: true,
     );
 

@@ -29,7 +29,7 @@ DRIVE
 BUILD YOUR DASHBOARD
 • Choose what is on screen from more than 50 metrics
 • Drag blocks and resize them with your finger
-• Show each value as a number, bar, arc, needle or graph
+• Show each value as a number, vertical or horizontal bar, arc, needle, ring, thermometer or graph
 • One layout for portrait and another for landscape, if you like
 
 ENGINE
@@ -58,7 +58,7 @@ MORE
 • No ads, no sign-up and no internet: no data leaves your phone
 
 REQUIREMENTS
-ELM327 OBD2 adapter with Bluetooth Low Energy (BLE), such as those from KONNWEI. Adapters with only classic Bluetooth or Wi-Fi are not supported. A car with OBD2.
+ELM327 OBD2 adapter with Bluetooth, classic or Low Energy (BLE). Classic Bluetooth adapters must be paired in Android first. Wi-Fi-only adapters are not supported. A car with OBD2.
 
 Units are metric (km/h, km/L, °C). Available data varies by car. Do not handle your phone while driving.
 ```
@@ -66,8 +66,8 @@ Units are metric (km/h, km/L, °C). Available data varies by car. Do not handle 
 ## Notas da versão (500)
 
 ```
-• Build your own dashboard: tap the pencil, choose metrics and drag the blocks
-• Over 20 new metrics, such as oil, power, torque and boost (if your car reports them)
-• Six formats, including needle and graph
-• The Android Auto screen follows the metrics you chose
+• 8 new formats for your dashboard: progress and segments (vertical or horizontal), ring, ideal range, tank and thermometer
+• Classic Bluetooth adapters now work: pair in Android and pick yours from the list
+• More BLE adapters supported
+• More tolerant connection with slow adapters
 ```

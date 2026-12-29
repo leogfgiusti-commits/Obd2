@@ -196,6 +196,68 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('bloco 3')));
     await tester.pumpAndSettle();
     await _shoot(tester, editor, '$previewDir/editor_folha.png');
+    await tester.tap(find.text('Progresso'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, editor, '$previewDir/editor_folha_virar.png');
+  });
+
+  testWidgets('prévia dos formatos novos em todos os temas', skip: previewDir.isEmpty, (tester) async {
+    await tester.runAsync(_loadFonts);
+    addTearDown(tester.view.reset);
+    final c = _controller(_Fill.max);
+    addTearDown(c.dispose);
+    c.data
+      ..rpm = 6000
+      ..loadPct = 68
+      ..throttlePct = 34
+      ..coolantC = 92
+      ..intakeC = 41
+      ..fuelPct = 62
+      ..batteryV = 14.1
+      ..stftPct = -12.5
+      ..extra[0x52] = 9;
+    const cell = Size(90, 80);
+    const samples = <Block>[
+      Block('load', BlockFormat.progressV, 0, 0, 1, 2),
+      Block('throttle', BlockFormat.segmentsV, 1, 0, 1, 2),
+      Block('fuelLevel', BlockFormat.tank, 2, 0, 1, 2),
+      Block('coolant', BlockFormat.thermometer, 3, 0, 1, 2),
+      Block('load', BlockFormat.progress, 0, 2, 2, 1),
+      Block('rpm', BlockFormat.segments, 2, 2, 2, 1),
+      Block('battery', BlockFormat.zone, 0, 3, 2, 1),
+      Block('trimShort', BlockFormat.zone, 2, 3, 2, 1),
+      Block('fuelLevel', BlockFormat.ring, 4, 0, 2, 2),
+      Block('trimShort', BlockFormat.ring, 6, 0, 2, 2),
+      Block('trimShort', BlockFormat.progress, 4, 2, 2, 1),
+      Block('trimShort', BlockFormat.segments, 6, 2, 2, 1),
+      Block('battery', BlockFormat.segments, 4, 3, 2, 1),
+      Block('coolant', BlockFormat.zone, 6, 3, 2, 1),
+      Block('rpm', BlockFormat.segments, 0, 4, 4, 2),
+      Block('coolant', BlockFormat.thermometer, 4, 4, 2, 2),
+      Block('ethanol', BlockFormat.tank, 6, 4, 2, 2),
+    ];
+    for (final theme in PainelTheme.all) {
+      painelTheme.value = theme;
+      tester.view.devicePixelRatio = 1.5;
+      tester.view.physicalSize = Size(cell.width * 8, cell.height * 6) * 1.5;
+      await _shoot(
+        tester,
+        _app(ColoredBox(
+          color: theme.bg,
+          child: Stack(children: [
+            for (final b in samples)
+              Positioned(
+                left: b.col * cell.width + 3,
+                top: b.row * cell.height + 3,
+                width: b.cols * cell.width - 6,
+                height: b.rows * cell.height - 6,
+                child: MetricBlock(metric: b.metric!, format: b.format, controller: c),
+              ),
+          ]),
+        )),
+        '$previewDir/novos_${theme.id}.png',
+      );
+    }
   });
 
   testWidgets('prévia dos formatos em todos os temas', skip: previewDir.isEmpty, (tester) async {
