@@ -30,6 +30,7 @@ class Reading {
     this.hi = 1,
     required this.level,
     this.centered = false,
+    this.levelAt,
   });
 
   /// `null` = sem leitura, ou métrica de texto.
@@ -43,6 +44,12 @@ class Reading {
   final Level level;
   final bool centered;
 
+  /// Nível que outro valor da mesma faixa teria; `null` = a métrica não tem faixas.
+  final Level Function(double? v)? levelAt;
+
+  /// Nível no ponto [f] do mostrador, de 0 (início) a 1 (fim).
+  Level levelOn(double f) => levelAt?.call(lo + f * (hi - lo)) ?? level;
+
   /// Quanto do mostrador encher: 0 a 1 ou, centrada, -1 a 1 a partir do meio.
   double? get part {
     final v = value;
@@ -54,7 +61,7 @@ class Reading {
 /// Um valor que o painel sabe mostrar. O [id] é gravado nas preferências: depois de publicado,
 /// nunca muda de nome.
 class Metric {
-  const Metric(this.id, this.group, this._read, {this.isText = false, this.needs = const [], this.uses = const []});
+  const Metric(this.id, this.group, this._read, {this.isText = false, this.hasZone = false, this.needs = const [], this.uses = const []});
 
   /// Métrica numérica comum, de unidade e faixa fixas.
   Metric.number(
@@ -68,9 +75,10 @@ class Metric {
     Level Function(double? v) level = plainLevel,
     List<List<int>> needs = const [],
     List<int> uses = const [],
-  }) : this(id, group, needs: needs, uses: uses, (i) {
+    bool hasZone = false,
+  }) : this(id, group, hasZone: hasZone, needs: needs, uses: uses, (i) {
           final v = value(i);
-          return Reading(value: v, text: fmt(v, decimals), unit: unit, lo: lo, hi: hi, level: level(v));
+          return Reading(value: v, text: fmt(v, decimals), unit: unit, lo: lo, hi: hi, level: level(v), levelAt: level);
         });
 
   final String id;
@@ -79,6 +87,9 @@ class Metric {
 
   /// Só aceita o formato de número (malha de combustível, tempo).
   final bool isText;
+
+  /// Tem uma faixa boa que vale marcar no mostrador.
+  final bool hasZone;
 
   /// PIDs de que a métrica precisa. Cada item é uma lista de alternativas em ordem de preferência:
   /// basta o carro ter uma delas. Vazio = não depende do carro (tensão do adaptador, tempo).

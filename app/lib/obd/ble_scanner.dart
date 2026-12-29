@@ -5,39 +5,8 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../l10n/strings.dart';
-import '../config.dart';
+import 'adapters.dart';
 import 'ble_link.dart';
-
-/// Nome com cara de adaptador OBD (ver [obdNameHints]).
-bool looksLikeObdName(String name) {
-  final n = name.toUpperCase();
-  return obdNameHints.any(n.contains);
-}
-
-/// Um dispositivo visto na varredura, do jeito que o firmware lista no serial:
-/// nome, endereço, sinal e se anuncia o serviço FFF0.
-class BleScanDevice {
-  BleScanDevice({required this.device, required this.name, required this.rssi, required this.hasFff0});
-
-  final BluetoothDevice device;
-  final String name;
-  final int rssi;
-  final bool hasFff0;
-
-  String get id => device.remoteId.str;
-
-  /// Provável adaptador OBD: anuncia o serviço FFF0 ou tem nome típico de ELM327.
-  bool get looksLikeObd => hasFff0 || looksLikeObdName(name);
-}
-
-/// Padrão primeiro, depois os que parecem OBD, depois por sinal.
-List<BleScanDevice> sortDevices(List<BleScanDevice> list, String? savedId) {
-  int rank(BleScanDevice d) => d.id == savedId ? 0 : (d.looksLikeObd ? 1 : 2);
-  return [...list]..sort((a, b) {
-      final r = rank(a).compareTo(rank(b));
-      return r != 0 ? r : b.rssi.compareTo(a.rssi);
-    });
-}
 
 /// Permissões de Bluetooth em tempo de execução.
 class BlePermissions {
@@ -117,19 +86,18 @@ class BleScanner {
   }
 
   /// Varre por [seconds] s e emite a lista acumulada (só dispositivos com nome ou com FFF0),
-  /// do sinal mais forte para o mais fraco.
-  static Stream<List<BleScanDevice>> scan({int seconds = 6}) async* {
+  /// os que parecem OBD primeiro.
+  static Stream<List<FoundAdapter>> scan({int seconds = 6}) async* {
     await FlutterBluePlus.startScan(timeout: Duration(seconds: seconds), androidUsesFineLocation: false);
     yield* FlutterBluePlus.scanResults.map((rs) {
       final list = rs.map(_toDevice).where((d) => d.name.isNotEmpty || d.hasFff0).toList();
-      list.sort((a, b) => b.rssi.compareTo(a.rssi));
-      return list;
+      return sortDevices(list, null);
     });
   }
 
   /// Varredura única, para a tela do carro: espera terminar e devolve o que achou.
-  static Future<List<BleScanDevice>> scanOnce({int seconds = 5}) async {
-    var found = <BleScanDevice>[];
+  static Future<List<FoundAdapter>> scanOnce({int seconds = 5}) async {
+    var found = <FoundAdapter>[];
     final sub = scan(seconds: seconds).listen((l) => found = l, onError: (Object _) {});
     await Future<void>.delayed(Duration(milliseconds: seconds * 1000 + 300));
     await sub.cancel();
@@ -141,10 +109,10 @@ class BleScanner {
   /// Dispositivo pelo endereço salvo, para reconectar sem precisar achá-lo na varredura.
   static BluetoothDevice deviceFromId(String id) => BluetoothDevice.fromId(id);
 
-  static BleScanDevice _toDevice(ScanResult r) {
+  static FoundAdapter _toDevice(ScanResult r) {
     final adv = r.advertisementData;
     final name = adv.advName.isNotEmpty ? adv.advName : r.device.platformName;
     final fff0 = adv.serviceUuids.any((u) => uuidIs(u, 'fff0'));
-    return BleScanDevice(device: r.device, name: name, rssi: r.rssi, hasFff0: fff0);
+    return FoundAdapter(id: r.device.remoteId.str, name: name, rssi: r.rssi, hasFff0: fff0);
   }
 }

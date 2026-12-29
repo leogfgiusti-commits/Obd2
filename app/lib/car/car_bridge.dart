@@ -7,7 +7,7 @@ import '../l10n/strings.dart';
 import '../app/vehicle_controller.dart';
 import '../data/vehicle_data.dart';
 import '../layout/panel_layout.dart';
-import '../obd/ble_link.dart';
+import '../obd/adapters.dart';
 import '../obd/ble_scanner.dart';
 import '../obd/elm_source.dart';
 import '../obd/obd_source.dart';
@@ -22,11 +22,11 @@ class CarBridge {
     this.controller, {
     Future<CarIssue> Function()? checkBluetooth,
     ObdSource Function(SavedDevice)? sourceFor,
-    Future<List<BleScanDevice>> Function()? scan,
+    Future<List<FoundAdapter>> Function()? scan,
     Future<bool> Function()? canScan,
   })  : _checkBluetooth = checkBluetooth ?? _defaultCheck,
         _sourceFor = sourceFor ?? _defaultSource,
-        _scan = scan ?? BleScanner.scanOnce,
+        _scan = scan ?? findAdapters,
         _canScan = canScan ?? BlePermissions.canScan;
 
   static const channel = MethodChannel('painel_obd2/car');
@@ -36,7 +36,7 @@ class CarBridge {
   final VehicleController controller;
   final Future<CarIssue> Function() _checkBluetooth;
   final ObdSource Function(SavedDevice) _sourceFor;
-  final Future<List<BleScanDevice>> Function() _scan;
+  final Future<List<FoundAdapter>> Function() _scan;
   final Future<bool> Function() _canScan;
 
   Timer? _pushTimer;
@@ -62,7 +62,7 @@ class CarBridge {
   }
 
   static ObdSource _defaultSource(SavedDevice s) =>
-      ElmSource(BleLink(BleScanner.deviceFromId(s.id), label: s.label));
+      ElmSource(linkFor(s.id, s.label));
 
   Future<void> attach() async {
     channel.setMethodCallHandler(_onCall);
@@ -120,7 +120,7 @@ class CarBridge {
     final issue = await _checkBluetooth();
     if (issue != CarIssue.none) return {'error': issue.message};
     final saved = _chosen ?? await DevicePrefs.load();
-    var found = <BleScanDevice>[];
+    var found = <FoundAdapter>[];
     if (await _canScan()) {
       _scanning = true;
       try {
@@ -136,7 +136,7 @@ class CarBridge {
         if (saved != null) {'id': saved.id, 'name': saved.label, 'detail': _live ? tr.stConnected : tr.isDefault},
         for (final d in found)
           if (d.id != saved?.id)
-            {'id': d.id, 'name': d.name.isEmpty ? d.id : d.name, 'detail': '${d.looksLikeObd ? 'OBD · ' : ''}${d.rssi} dBm'},
+            {'id': d.id, 'name': d.name.isEmpty ? d.id : d.name, 'detail': [if (d.looksLikeObd) 'OBD', d.kind, if (d.rssi != null) d.signal].join(' · ')},
       ],
       'empty': tr.carNoDevices,
     };

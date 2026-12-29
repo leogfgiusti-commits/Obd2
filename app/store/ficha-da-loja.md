@@ -30,7 +30,7 @@ DIRIGIR
 MONTE SEU PAINEL
 • Escolha o que aparece na tela, entre mais de 50 métricas
 • Arraste os blocos e mude o tamanho com o dedo
-• Mostre cada valor como número, barra, arco, ponteiro ou gráfico
+• Mostre cada valor como número, barra vertical ou horizontal, arco, ponteiro, anel, termômetro ou gráfico
 • Um painel para o celular em pé e outro deitado, se quiser
 
 MOTOR
@@ -59,7 +59,7 @@ MAIS
 • Sem anúncios, sem cadastro e sem internet: nenhum dado sai do celular
 
 REQUISITOS
-Adaptador OBD2 ELM327 com Bluetooth Low Energy (BLE), como os da KONNWEI. Adaptadores só com Bluetooth clássico ou Wi-Fi não são compatíveis. Carro com OBD2 (no Brasil, praticamente todos os carros a partir de 2010).
+Adaptador OBD2 ELM327 com Bluetooth, clássico ou Low Energy (BLE). Os de Bluetooth clássico precisam ser pareados antes no Android. Adaptadores só com Wi-Fi não são compatíveis. Carro com OBD2 (no Brasil, praticamente todos os carros a partir de 2010).
 
 Os dados disponíveis variam conforme o carro. Não mexa no celular enquanto dirige.
 ```
@@ -73,10 +73,10 @@ https://www.youtube.com/watch?v=Qo54B-Mwhpw
 ## Notas da versão (500)
 
 ```
-• Monte seu painel: toque no lápis, escolha as métricas e arraste os blocos
-• Mais de 20 métricas novas, como óleo, potência, torque e turbo (se o carro informar)
-• Seis formatos, incluindo ponteiro e gráfico
-• A tela do Android Auto segue as métricas que você escolheu
+• 8 formatos novos no Monte seu painel: progresso e segmentos (verticais ou horizontais), anel, faixa ideal, reservatório e termômetro
+• Agora com adaptadores de Bluetooth clássico: pareie no Android e escolha na lista
+• Mais adaptadores BLE aceitos
+• Conexão mais tolerante com adaptadores lentos
 ```
 
 ## Categorização

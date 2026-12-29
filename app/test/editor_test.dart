@@ -150,6 +150,25 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'Barra'), findsNothing);
   });
 
+  testWidgets('progresso: um só na lista, e o botão vira', (tester) async {
+    await _window(tester, const Size(400, 800));
+    painelLayout.value = PanelLayout(
+      portrait: Composition(PanelGrid.portrait, const [Block('load', BlockFormat.number, 0, 0, 2, 1)]),
+    );
+    await _pumpDashboard(tester, c);
+    await _openEditor(tester);
+    await _tap(tester, _block(0));
+    expect(find.text('Virar para vertical'), findsNothing, reason: 'número não vira');
+    expect(find.widgetWithText(ChoiceChip, 'Termômetro'), findsNothing, reason: 'não é temperatura');
+    await _tap(tester, find.text('Progresso'));
+    await _tap(tester, find.text('Virar para vertical'));
+    expect(find.text('Virar para horizontal'), findsOneWidget);
+    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Progresso')).selected, isTrue);
+    await _closeSheet(tester);
+    await _tap(tester, find.text('Concluir'));
+    expect(painelLayout.value!.portrait!.blocks.single, const Block('load', BlockFormat.progressV, 0, 0, 1, 2));
+  });
+
   testWidgets('voltar: sem mudança sai direto; com mudança pergunta', (tester) async {
     await _window(tester, const Size(400, 800));
     await _pumpDashboard(tester, c);

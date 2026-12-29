@@ -47,7 +47,9 @@ grade de 4×8 células em pé e 8×4 deitado, com blocos de 1×1 a 4×4.
 
 - **Segurar e arrastar** move o bloco ou o troca com o que estiver no lugar; a **alça do canto**
   muda o tamanho. Um **toque** abre a folha do bloco: métrica, formato, tamanho, setas e remover.
-- Formatos: número, barra, arco, ponteiro, gráfico de 60 s e velocímetro do tema (só velocidade).
+- Formatos: número, barra, arco, ponteiro, gráfico de 60 s, velocímetro do tema (só velocidade),
+  progresso e segmentos (deitados ou em pé), anel, faixa ideal (métricas com zona boa), reservatório
+  (tanque e etanol) e termômetro (temperaturas).
 - São 54 métricas, com valor ao vivo na lista. A que o carro não declarou ter aparece desabilitada.
   PIDs, fórmulas e faixas: [METRICAS.md](docs/compositor/METRICAS.md).
 - Quem monta só em pé vê as mesmas métricas deitado, em posições calculadas, e vice-versa. Cada
@@ -104,7 +106,9 @@ Mesma separação do firmware: transporte, protocolo e interface.
 | `lib/obd/mock_source.dart` | simulação de condução | `obd_mock.h` |
 | `lib/obd/elm_link.dart` | interface do link bruto (conectar, escrever, receber bytes, RSSI) | `linkConnect/linkWrite/linkRead` |
 | `lib/obd/elm_source.dart` | protocolo ELM327: `cmd()`, `parse()`, init, PIDs, modo 03/04, VIN | `obd_elm.h` |
-| `lib/obd/ble_link.dart` | transporte BLE com `flutter_blue_plus` (serviço `FFF0`, `FFF1` notify, `FFF2` write) | `obd_ble.h` |
+| `lib/obd/ble_link.dart` | transporte BLE com `flutter_blue_plus`; o canal (`FFF0`, `18F0`, `FFE0`...) sai de `ble_channel.dart` | `obd_ble.h` |
+| `lib/obd/spp_link.dart` | transporte por Bluetooth clássico (SPP) com `SppLink.kt`, só para aparelhos já pareados | `obd_bt.h` |
+| `lib/obd/adapters.dart` | lista única de adaptadores e escolha do transporte pelo identificador (`bt:` = clássico) | |
 | `lib/obd/ble_scanner.dart` | permissões em tempo de execução e varredura | varredura em `obd_ble.h` |
 | `lib/app/vehicle_controller.dart` | o `loop()`: um passo da fonte por vez, derivação, viagem, páginas, alertas | `eps32.ino` |
 | `lib/obd/agenda.dart` | escolhe a próxima leitura entre as que estão na tela e as obrigatórias | rodízio em `obd_elm.h` |

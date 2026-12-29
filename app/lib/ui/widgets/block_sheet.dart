@@ -73,14 +73,18 @@ class BlockSheet extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     for (final f in BlockFormat.values)
-                      if (f.accepts(m))
-                        ChoiceChip(
-                          label: Text(formatName(f)),
-                          selected: f == b.format,
-                          onSelected: f == b.format || c.withFormat(index, f) != null
-                              ? (_) => draft.apply(c.withFormat(index, f))
-                              : null,
-                        ),
+                      if (f.accepts(m) && !f.isVertical)
+                        if (f == b.format || f == b.format.turned)
+                          ChoiceChip(label: Text(formatName(f)), selected: true, onSelected: (_) {})
+                        else
+                          ChoiceChip(
+                            label: Text(formatName(f)),
+                            selected: false,
+                            onSelected: switch (c.withFormatAnyWay(index, f)) {
+                              final Composition next => (_) => draft.apply(next),
+                              null => null,
+                            },
+                          ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -113,6 +117,12 @@ class BlockSheet extends StatelessWidget {
                           IconButton(icon: Icon(icon), tooltip: name, onPressed: _action(c.nudge(index, dx, dy))),
                       ],
                     ),
+                    if (b.format.turned != null)
+                      TextButton.icon(
+                        onPressed: _action(c.turn(index)),
+                        icon: const Icon(Icons.screen_rotation_alt_outlined),
+                        label: Text(b.format.isVertical ? tr.turnHorizontal : tr.turnVertical),
+                      ),
                     TextButton.icon(
                       onPressed: () {
                         Navigator.of(context).pop();
@@ -147,6 +157,12 @@ String formatName(BlockFormat f) => switch (f) {
       BlockFormat.needle => tr.formatNeedle,
       BlockFormat.graph => tr.formatGraph,
       BlockFormat.speedo => tr.formatSpeedo,
+      BlockFormat.progress || BlockFormat.progressV => tr.formatProgress,
+      BlockFormat.segments || BlockFormat.segmentsV => tr.formatSegments,
+      BlockFormat.tank => tr.formatTank,
+      BlockFormat.zone => tr.formatZone,
+      BlockFormat.thermometer => tr.formatThermometer,
+      BlockFormat.ring => tr.formatRing,
     };
 
 class _Stepper extends StatelessWidget {

@@ -3,10 +3,12 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:painel_tr4/app/layout_prefs.dart';
+import 'package:painel_tr4/data/vehicle_data.dart';
 import 'package:painel_tr4/layout/block.dart';
 import 'package:painel_tr4/layout/composition.dart';
 import 'package:painel_tr4/layout/panel_layout.dart';
 import 'package:painel_tr4/metrics/catalog.dart';
+import 'package:painel_tr4/ui/levels.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _n = BlockFormat.number;
@@ -147,6 +149,49 @@ void main() {
     expect(c.withMetric(1, 'fuelLoop')!.blocks[1].format, _n);
     expect(c.withMetric(0, 'rpm')!.blocks[0], const Block('rpm', _n, 0, 0, 3, 3));
     expect(c.withMetric(0, 'nao_existe'), isNull);
+  });
+
+  test('virar: troca largura e altura, volta, e respeita os vizinhos', () {
+    final c = Composition(PanelGrid.portrait, const [Block('load', BlockFormat.progress, 1, 2, 3, 1)]);
+    final up = c.turn(0)!;
+    expect(up.blocks.single, const Block('load', BlockFormat.progressV, 1, 2, 1, 3));
+    expect(up.turn(0), c);
+    final bottom = Composition(PanelGrid.portrait, const [Block('load', BlockFormat.segments, 0, 7, 2, 1)]);
+    expect(bottom.turn(0)!.blocks.single, const Block('load', BlockFormat.segmentsV, 0, 6, 1, 2), reason: 'na borda, cresce para cima');
+    final tight = Composition(PanelGrid.portrait, const [
+      Block('load', BlockFormat.progress, 0, 0, 3, 1),
+      Block('rpm', BlockFormat.number, 0, 2, 1, 1),
+    ]);
+    expect(tight.turn(0)!.blocks.first, const Block('load', BlockFormat.progressV, 0, 0, 1, 2), reason: 'sem espaço, no mínimo');
+    final full = Composition(PanelGrid.portrait, const [
+      Block('load', BlockFormat.progress, 0, 0, 2, 1),
+      Block('rpm', BlockFormat.number, 0, 1, 1, 1),
+    ]);
+    expect(full.turn(0), isNull);
+    expect(initialComposition.turn(0), isNull, reason: 'velocímetro não vira');
+  });
+
+  test('formato de duas direções entra na que combina com o bloco ou na que couber', () {
+    Composition one(int cols, int rows) =>
+        Composition(PanelGrid.portrait, [Block('load', BlockFormat.number, 0, 0, cols, rows)]);
+    expect(one(1, 2).withFormatAnyWay(0, BlockFormat.progress)!.blocks.single.format, BlockFormat.progressV);
+    expect(one(2, 1).withFormatAnyWay(0, BlockFormat.progress)!.blocks.single.format, BlockFormat.progress);
+    final beside = Composition(PanelGrid.portrait, const [
+      Block('load', BlockFormat.number, 0, 0, 1, 1),
+      Block('rpm', BlockFormat.number, 1, 0, 1, 1),
+    ]);
+    expect(beside.withFormatAnyWay(0, BlockFormat.segments)!.blocks.first, const Block('load', BlockFormat.segmentsV, 0, 0, 1, 2));
+  });
+
+  test('formatos de uso restrito', () {
+    Set<String> of(BlockFormat f) => {for (final m in metricCatalog.where(f.accepts)) m.id};
+    expect(of(BlockFormat.tank), {'fuelLevel', 'ethanol'});
+    expect(of(BlockFormat.thermometer), {'coolant', 'intake', 'oilTemp', 'ambientTemp', 'catalystTemp'});
+    // toda métrica com faixa boa precisa ter mesmo um trecho bom dentro do mostrador
+    for (final m in metricCatalog.where((m) => m.hasZone)) {
+      final r = m.read(VehicleData(), TripData());
+      expect([for (var i = 0; i < 100; i++) r.levelOn(i / 100)], contains(Level.ok), reason: m.id);
+    }
   });
 
   test('trocar o formato cresce até o mínimo, para onde houver espaço', () {

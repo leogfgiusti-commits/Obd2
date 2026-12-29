@@ -56,7 +56,7 @@ class ElmSource extends ObdSource {
   @override
   ObdState get state => _state;
   @override
-  String get name => 'ELM327 BLE';
+  String get name => 'ELM327';
   @override
   String get lastError => _err;
   @override
@@ -322,9 +322,13 @@ class ElmSource extends ObdSource {
   Future<bool> _initAdapter() async {
     const seq = ['ATZ', 'ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATSP0', 'ATAT1'];
     var alive = false;
-    for (final c in seq) {
-      final r = await cmd(c, timeoutMs: c == 'ATZ' ? 4000 : 1500);
-      if (r.contains('ELM') || r.contains('OK')) alive = true;
+    // logo ao conectar, alguns adaptadores perdem os primeiros comandos: recomeça uma vez
+    for (var i = 0; i < 2 && !alive; i++) {
+      for (final c in seq) {
+        final r = await cmd(c, timeoutMs: c == 'ATZ' ? 4000 : 1500);
+        if (r.contains('ELM') || r.contains('OK')) alive = true;
+        if (!alive && c == 'ATE0') break;
+      }
     }
     if (!alive) _err = tr.noAtReply;
     return alive;
@@ -358,10 +362,20 @@ class ElmSource extends ObdSource {
   }
 
   bool _parseSupported(String r, int pid, int idx) {
-    final b = parse(r, pid, max: 4);
-    if (b == null || b.length != 4) return false;
-    _supported[idx] = (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
-    return true;
+    var mask = 0;
+    var ok = false;
+    void add(String text) {
+      final b = parse(text, pid, max: 4);
+      if (b == null || b.length != 4) return;
+      mask |= (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
+      ok = true;
+    }
+
+    // motor e câmbio podem responder juntos, uma linha cada: vale o que qualquer um tiver
+    r.split(RegExp(r'[\r\n]+')).forEach(add);
+    if (!ok) add(r);
+    if (ok) _supported[idx] = mask;
+    return ok;
   }
 
   /// Lê um PID do modo 01. Mantém [current] se a resposta veio vazia; zera (null) se a

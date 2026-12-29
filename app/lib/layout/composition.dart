@@ -123,6 +123,30 @@ class Composition {
     return spot == null ? null : _with(i, spot);
   }
 
+  /// Como [withFormat], mas um formato que existe nas duas direções entra na que combina com o
+  /// bloco e, se nela não couber, na outra.
+  Composition? withFormatAnyWay(int i, BlockFormat format) {
+    final other = format.turned;
+    if (other == null) return withFormat(i, format);
+    final tall = blocks[i].rows > blocks[i].cols;
+    final (first, second) = tall == format.isVertical ? (format, other) : (other, format);
+    return withFormat(i, first) ?? withFormat(i, second);
+  }
+
+  /// Vira o bloco: largura e altura trocam. Se não couber, tenta no tamanho mínimo; `null` = o
+  /// formato não vira ou falta espaço em volta.
+  Composition? turn(int i) {
+    final b = blocks[i];
+    final format = b.format.turned;
+    if (format == null) return null;
+    for (final (cols, rows) in [(b.rows, b.cols), (format.minCols, format.minRows)]) {
+      final to = b.copyWith(format: format, cols: cols, rows: rows);
+      final spot = to.wellFormed ? _around(to, b.col, b.row, 1, 1, except: i) : null;
+      if (spot != null) return _with(i, spot);
+    }
+    return null;
+  }
+
   /// Um lugar para [b] que cubra a área dada, preferindo manter o canto dela.
   Block? _around(Block b, int col, int row, int cols, int rows, {int? except}) {
     for (var r = row; r >= row + rows - b.rows; r--) {

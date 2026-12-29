@@ -17,7 +17,7 @@ abstract class ElmLink {
   /// Motivo da última queda, se o transporte souber (vai para o diagnóstico).
   String get dropReason => '';
 
-  /// Bytes recebidos do adaptador (notificações de FFF1).
+  /// Bytes recebidos do adaptador.
   Stream<List<int>> get incoming;
 
   /// Conecta. Lança [ElmLinkException] com a causa se falhar.

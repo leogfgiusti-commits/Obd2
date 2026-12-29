@@ -8,7 +8,15 @@ enum BlockFormat {
   arc(2, 2),
   needle(2, 2),
   graph(2, 1),
-  speedo(3, 3);
+  speedo(3, 3),
+  progress(2, 1),
+  progressV(1, 2),
+  segments(2, 1),
+  segmentsV(1, 2),
+  tank(1, 2),
+  zone(2, 1),
+  thermometer(1, 2),
+  ring(2, 2);
 
   const BlockFormat(this.minCols, this.minRows);
 
@@ -19,8 +27,23 @@ enum BlockFormat {
   bool accepts(Metric m) => switch (this) {
         number => true,
         speedo => m.id == 'speed',
+        tank => m.id == 'fuelLevel' || m.id == 'ethanol',
+        zone => m.hasZone,
+        thermometer => m.group == MetricGroup.temperature,
         _ => !m.isText,
       };
+
+  /// O mesmo desenho na outra direção; `null` = só existe de um jeito.
+  BlockFormat? get turned => switch (this) {
+        progress => progressV,
+        progressV => progress,
+        segments => segmentsV,
+        segmentsV => segments,
+        _ => null,
+      };
+
+  /// Versão vertical de outro formato: na lista de escolha, os dois são um só.
+  bool get isVertical => this == progressV || this == segmentsV;
 
   static BlockFormat? byName(String name) => values.asNameMap()[name];
 }

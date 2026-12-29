@@ -6,11 +6,12 @@ import '../../l10n/strings.dart';
 import '../../app/device_prefs.dart';
 import '../../app/vehicle_controller.dart';
 import '../../data/vehicle_data.dart';
-import '../../obd/ble_link.dart';
+import '../../obd/adapters.dart';
 import '../../obd/ble_scanner.dart';
 import '../../obd/elm_source.dart';
 import '../../obd/mock_source.dart';
 import '../../obd/obd_source.dart';
+import '../../obd/spp_link.dart';
 import '../theme.dart';
 import 'dashboard_screen.dart';
 import 'incline_page.dart';
@@ -32,7 +33,7 @@ class ConnectPage extends StatefulWidget {
 }
 
 class _ConnectPageState extends State<ConnectPage> {
-  List<BleScanDevice> _devices = [];
+  List<FoundAdapter> _devices = [];
   SavedDevice? _saved;
   bool _scanning = false;
   bool _scanned = false;
@@ -43,7 +44,7 @@ class _ConnectPageState extends State<ConnectPage> {
   /// A conexão automática ao padrão só acontece uma vez, na abertura do app.
   bool _autoConnect = true;
   String? _msg;
-  StreamSubscription<List<BleScanDevice>>? _scanSub;
+  StreamSubscription<List<FoundAdapter>>? _scanSub;
   StreamSubscription<bool>? _isScanningSub;
 
   /// Painel aberto por cima desta tela.
@@ -145,18 +146,23 @@ class _ConnectPageState extends State<ConnectPage> {
     if (!await _ensureBle() || !mounted) return;
     await _scanSub?.cancel();
     await _isScanningSub?.cancel();
+    // o Bluetooth clássico não entra na varredura: vale o que já está pareado no Android
+    final paired = await pairedAdapters();
     if (!mounted) return;
     setState(() {
-      _scanning = true;
+      _devices = sortDevices(paired, _saved?.id);
       _scanned = true;
     });
+    _maybeAutoConnect(paired);
+    if (_connecting) return;
+    setState(() => _scanning = true);
     _isScanningSub = BleScanner.isScanning.listen((s) {
       if (mounted) setState(() => _scanning = s);
     });
     _scanSub = BleScanner.scan(seconds: 8).listen(
       (list) {
         if (!mounted) return;
-        setState(() => _devices = sortDevices(list, _saved?.id));
+        setState(() => _devices = sortDevices([...paired, ...list], _saved?.id));
         _maybeAutoConnect(list);
       },
       onError: (Object e) {
@@ -170,7 +176,7 @@ class _ConnectPageState extends State<ConnectPage> {
     );
   }
 
-  void _maybeAutoConnect(List<BleScanDevice> list) {
+  void _maybeAutoConnect(List<FoundAdapter> list) {
     final saved = _saved;
     if (!_autoConnect || saved == null || _connecting) return;
     for (final d in list) {
@@ -182,12 +188,12 @@ class _ConnectPageState extends State<ConnectPage> {
     }
   }
 
-  Future<void> _connect(BleScanDevice dev) async {
+  Future<void> _connect(FoundAdapter dev) async {
     _autoConnect = false;
     await BleScanner.stop();
     final label = dev.name.isEmpty ? (dev.id == _saved?.id ? _saved!.label : dev.id) : dev.name;
     await _start(
-      () => ElmSource(BleLink(dev.device, label: label)),
+      () => ElmSource(linkFor(dev.id, label)),
       label: label,
       saveAs: SavedDevice(id: dev.id, name: dev.name.isEmpty ? (_saved?.id == dev.id ? _saved!.name : '') : dev.name),
     );
@@ -201,7 +207,7 @@ class _ConnectPageState extends State<ConnectPage> {
     if (!await _ensureBle()) return;
     await BleScanner.stop();
     await _start(
-      () => ElmSource(BleLink(BleScanner.deviceFromId(saved.id), label: saved.label)),
+      () => ElmSource(linkFor(saved.id, saved.label)),
       label: saved.label,
       saveAs: saved,
     );
@@ -438,6 +444,18 @@ class _ConnectPageState extends State<ConnectPage> {
             style: TextStyle(color: Palette.muted, fontSize: 12),
           ),
         ),
+      if (_scanned && !_scanning) ...[
+        const SizedBox(height: 12),
+        Text(tr.pairHint, style: TextStyle(color: Palette.muted, fontSize: 12)),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: SppLink.openSettings,
+            icon: const Icon(Icons.settings_bluetooth),
+            label: Text(tr.pairButton),
+          ),
+        ),
+      ],
     ];
   }
 }
@@ -493,7 +511,7 @@ class _SavedCard extends StatelessWidget {
 
 class _DeviceTile extends StatelessWidget {
   const _DeviceTile({required this.device, required this.isDefault, required this.enabled, required this.onTap});
-  final BleScanDevice device;
+  final FoundAdapter device;
   final bool isDefault;
   final bool enabled;
   final VoidCallback onTap;
@@ -517,10 +535,10 @@ class _DeviceTile extends StatelessWidget {
           style: TextStyle(color: hi ? Palette.txt : Palette.muted, fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${device.id}${device.hasFff0 ? '  [FFF0]' : ''}${isDefault ? '  · ${tr.isDefault}' : ''}',
+          '${device.address}  · ${device.kind}${isDefault ? '  · ${tr.isDefault}' : ''}',
           style: TextStyle(color: Palette.muted, fontSize: 12),
         ),
-        trailing: Text('${device.rssi} dBm', style: TextStyle(color: Palette.muted)),
+        trailing: Text(device.signal, style: TextStyle(color: Palette.muted)),
       ),
     );
   }
